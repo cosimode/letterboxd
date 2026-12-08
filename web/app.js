@@ -11,7 +11,8 @@ let D = {};
 
 // ---------- utilita'
 const t = (k, vars = {}) => (T[state.lang][k] ?? k).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? "");
-const nf = (n, d = 0) => new Intl.NumberFormat(state.lang, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+// useGrouping "always": in italiano Intl scrive "1532", ma in tipografia si usa "1.532"
+const nf = (n, d = 0) => new Intl.NumberFormat(state.lang, { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" }).format(n);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const stars = (r) => (r == null ? "" : "★".repeat(Math.floor(r)) + (r % 1 ? "½" : ""));
 const genre = (g) => (state.lang === "it" ? GENRES_IT[g] ?? g : g);
