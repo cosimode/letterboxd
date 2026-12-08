@@ -1,0 +1,21 @@
+[
+	{"genre_name":"Drama","films":726,"avg_rating":3.62,"avg_diff_vs_public":0.01},
+	{"genre_name":"Comedy","films":547,"avg_rating":3.37,"avg_diff_vs_public":-0.0},
+	{"genre_name":"Action","films":384,"avg_rating":3.36,"avg_diff_vs_public":-0.09},
+	{"genre_name":"Thriller","films":352,"avg_rating":3.47,"avg_diff_vs_public":0.07},
+	{"genre_name":"Romance","films":288,"avg_rating":3.35,"avg_diff_vs_public":-0.24},
+	{"genre_name":"Crime","films":286,"avg_rating":3.52,"avg_diff_vs_public":0.03},
+	{"genre_name":"Adventure","films":261,"avg_rating":3.57,"avg_diff_vs_public":0.02},
+	{"genre_name":"Science Fiction","films":208,"avg_rating":3.53,"avg_diff_vs_public":-0.03},
+	{"genre_name":"Fantasy","films":164,"avg_rating":3.59,"avg_diff_vs_public":0.03},
+	{"genre_name":"Family","films":123,"avg_rating":3.63,"avg_diff_vs_public":0.04},
+	{"genre_name":"Mystery","films":123,"avg_rating":3.55,"avg_diff_vs_public":0.0},
+	{"genre_name":"Animation","films":90,"avg_rating":3.99,"avg_diff_vs_public":0.37},
+	{"genre_name":"History","films":71,"avg_rating":3.72,"avg_diff_vs_public":0.13},
+	{"genre_name":"Horror","films":65,"avg_rating":3.27,"avg_diff_vs_public":-0.28},
+	{"genre_name":"Music","films":35,"avg_rating":3.83,"avg_diff_vs_public":0.27},
+	{"genre_name":"War","films":31,"avg_rating":3.76,"avg_diff_vs_public":0.03},
+	{"genre_name":"TV Movie","films":18,"avg_rating":3.11,"avg_diff_vs_public":-0.54},
+	{"genre_name":"Documentary","films":17,"avg_rating":4.0,"avg_diff_vs_public":0.46},
+	{"genre_name":"Western","films":17,"avg_rating":3.88,"avg_diff_vs_public":0.43}
+]

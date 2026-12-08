@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: stg_letterboxd__watched
+    description: Film segnati come visti (ultimo export). logged_date e' la data di inserimento, non di visione.
+    columns:
+      - name: letterboxd_uri
+        data_tests: [unique, not_null]
+
+  - name: stg_letterboxd__ratings
+    columns:
+      - name: letterboxd_uri
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_letterboxd__watched')
+                field: letterboxd_uri
+      - name: rating
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0]
+                quote: false
+
+  - name: stg_letterboxd__likes
+    columns:
+      - name: letterboxd_uri
+        data_tests: [unique, not_null]
+
+  - name: stg_letterboxd__watchlist
+    columns:
+      - name: letterboxd_uri
+        data_tests: [unique, not_null]
+
+  - name: stg_tmdb__match
+    columns:
+      - name: letterboxd_uri
+        data_tests: [unique, not_null]
+      - name: match_method
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [letterboxd_id, episode, tmdb_missing, exact, year_pm1, review, not_found, manual]
+
+  - name: stg_tmdb__titles
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [tmdb_media, tmdb_id]
+      - min_rows:
+          arguments:
+            min_count: 1600
+    columns:
+      - name: tmdb_id
+        data_tests: [not_null]

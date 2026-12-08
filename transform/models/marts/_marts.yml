@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: mart_films
+    description: Titoli visti, una riga ciascuno, con registi, cast principale e generi gia' concatenati.
+    columns:
+      - name: film_key
+        data_tests: [unique, not_null]
+  - name: mart_overview
+    description: Numeri di testata della dashboard (una riga).
+  - name: mart_rating_distribution
+  - name: mart_people
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [role, person_id]
+  - name: mart_decades
+  - name: mart_genres
+    columns:
+      - name: genre_name
+        data_tests: [unique]
+  - name: mart_countries
+    columns:
+      - name: country_code
+        data_tests: [unique, not_null]
+  - name: mart_rating_vs_public

@@ -1,0 +1,12 @@
+[
+	{"rating":0.5,"films":3},
+	{"rating":1.0,"films":8},
+	{"rating":1.5,"films":8},
+	{"rating":2.0,"films":37},
+	{"rating":2.5,"films":78},
+	{"rating":3.0,"films":284},
+	{"rating":3.5,"films":352},
+	{"rating":4.0,"films":334},
+	{"rating":4.5,"films":101},
+	{"rating":5.0,"films":32}
+]

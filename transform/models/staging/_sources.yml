@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: letterboxd
+    description: Export CSV di Letterboxd caricati da pipeline/ingest.py (uno snapshot per export, tutto testo).
+    schema: raw
+    tables:
+      - name: watched
+      - name: ratings
+      - name: likes_films
+      - name: watchlist
+      - name: diary
+
+  - name: tmdb
+    schema: raw
+    tables:
+      - name: tmdb_match
+        description: Abbinamento Letterboxd -> TMDB prodotto da pipeline/enrich_tmdb.py.
+      - name: tmdb_details
+        description: JSON grezzi dei dettagli TMDB (film e serie), letti direttamente dalla cache su disco.
+        meta:
+          external_location: "read_json_objects('../data/tmdb/*.json', filename = true)"

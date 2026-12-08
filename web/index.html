@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cosimo al cinema — Letterboxd</title>
+  <meta name="description" content="1.532 film visti, letti come dati: pipeline dbt + DuckDB sull'archivio Letterboxd di Cosimo De Pasquale.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-row">
+      <span class="kicker" data-i18n="masthead"></span>
+      <span class="kicker issue" data-i18n="issue"></span>
+      <div class="lang" role="group" aria-label="Lingua / Language">
+        <button data-lang="it">IT</button><span>/</span><button data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <h1 class="hero-title"><span id="hero-count"></span> <span data-i18n="hero_films"></span></h1>
+      <p class="hero-sub" data-i18n="hero_sub"></p>
+      <dl class="stats" id="stats"></dl>
+      <div class="five">
+        <div class="five-label" id="five-label"></div>
+        <ul class="five-strip" id="five-strip"></ul>
+      </div>
+    </section>
+
+    <section class="chapter wrap" id="stelle">
+      <header class="chapter-head">
+        <span class="chapter-num">01</span>
+        <h2 data-i18n="s1_title"></h2>
+        <p class="lede" data-i18n="s1_lede"></p>
+      </header>
+      <div id="chart-ratings" class="chart"></div>
+    </section>
+
+    <section class="chapter wrap" id="pubblico">
+      <header class="chapter-head">
+        <span class="chapter-num">02</span>
+        <h2 data-i18n="s2_title"></h2>
+        <p class="lede" id="s2-lede"></p>
+      </header>
+      <div class="split">
+        <div id="chart-scatter" class="chart"></div>
+        <aside class="side-lists">
+          <h3 data-i18n="s2_generous"></h3>
+          <ol id="list-generous" class="film-list"></ol>
+          <h3 data-i18n="s2_harsh"></h3>
+          <ol id="list-harsh" class="film-list"></ol>
+        </aside>
+      </div>
+    </section>
+
+    <section class="chapter wrap" id="autori">
+      <header class="chapter-head">
+        <span class="chapter-num">03</span>
+        <h2 data-i18n="s3_title"></h2>
+        <p class="lede" data-i18n="s3_lede"></p>
+      </header>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-role="director" data-i18n="s3_directors"></button>
+        <button role="tab" data-role="actor" data-i18n="s3_actors"></button>
+      </div>
+      <ol id="people" class="people"></ol>
+    </section>
+
+    <section class="chapter wrap" id="tempo">
+      <header class="chapter-head">
+        <span class="chapter-num">04</span>
+        <h2 data-i18n="s4_title"></h2>
+        <p class="lede" data-i18n="s4_lede"></p>
+      </header>
+      <div id="chart-decades" class="chart"></div>
+    </section>
+
+    <section class="chapter wrap two-col" id="mondo">
+      <div>
+        <header class="chapter-head">
+          <span class="chapter-num">05</span>
+          <h2 data-i18n="s5_title"></h2>
+          <p class="lede" data-i18n="s5_lede"></p>
+        </header>
+        <p class="headline-stat" id="us-stat"></p>
+        <ol id="countries" class="bars"></ol>
+      </div>
+      <div>
+        <header class="chapter-head">
+          <span class="chapter-num">06</span>
+          <h2 data-i18n="s6_title"></h2>
+          <p class="lede" data-i18n="s6_lede"></p>
+        </header>
+        <ol id="genres" class="bars"></ol>
+      </div>
+    </section>
+
+    <section class="chapter wrap" id="archivio">
+      <header class="chapter-head">
+        <span class="chapter-num">07</span>
+        <h2 data-i18n="s7_title"></h2>
+        <p class="lede" data-i18n="s7_lede"></p>
+      </header>
+      <div class="archive-tools">
+        <input id="search" type="search" autocomplete="off">
+        <select id="sort">
+          <option value="rating" data-i18n="sort_rating"></option>
+          <option value="year" data-i18n="sort_year"></option>
+          <option value="title" data-i18n="sort_title"></option>
+          <option value="divisive" data-i18n="sort_divisive"></option>
+        </select>
+        <div class="chips">
+          <button data-filter="all" data-i18n="f_all"></button>
+          <button data-filter="liked" data-i18n="f_liked"></button>
+          <button data-filter="series" data-i18n="f_series"></button>
+        </div>
+        <span id="archive-count" class="mono muted"></span>
+      </div>
+      <ul id="grid" class="grid"></ul>
+      <button id="more" class="more" data-i18n="more"></button>
+    </section>
+
+    <section class="chapter wrap colophon" id="come">
+      <header class="chapter-head">
+        <span class="chapter-num">08</span>
+        <h2 data-i18n="s8_title"></h2>
+        <p class="lede" data-i18n="s8_lede"></p>
+      </header>
+      <ol class="pipeline" id="pipeline"></ol>
+      <div class="facts" id="facts"></div>
+      <p class="stack mono" data-i18n="s8_stack"></p>
+      <p><a class="repo" href="https://github.com/cosimode/letterboxd" data-i18n="s8_repo"></a></p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p data-i18n="footer"></p>
+  </footer>
+
+  <div id="tip" class="tip" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

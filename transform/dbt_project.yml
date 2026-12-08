@@ -1,0 +1,35 @@
+name: letterboxd
+version: "1.0.0"
+profile: letterboxd
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  letterboxd:
+    staging:
+      +schema: staging
+      +materialized: view
+    core:
+      +schema: core
+      +materialized: table
+    marts:
+      +schema: mart
+      +materialized: table
+
+seeds:
+  letterboxd:
+    +schema: seeds
+    tmdb_match_overrides:
+      +column_types:
+        letterboxd_uri: varchar
+        tmdb_media: varchar
+        tmdb_id: integer
+        note: varchar
+    genre_map:
+      +column_types:
+        source_genre_id: integer
+        genre_id: integer
+        note: varchar

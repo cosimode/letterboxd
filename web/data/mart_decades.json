@@ -1,0 +1,11 @@
+[
+	{"decade":"pre1950","films":6,"avg_rating":4.0},
+	{"decade":"1950","films":5,"avg_rating":4.0},
+	{"decade":"1960","films":5,"avg_rating":4.17},
+	{"decade":"1970","films":13,"avg_rating":3.95},
+	{"decade":"1980","films":46,"avg_rating":3.68},
+	{"decade":"1990","films":129,"avg_rating":3.8},
+	{"decade":"2000","films":253,"avg_rating":3.6},
+	{"decade":"2010","films":712,"avg_rating":3.36},
+	{"decade":"2020","films":363,"avg_rating":3.52}
+]

@@ -1,0 +1,8 @@
+# va lanciato da dentro la cartella transform/
+letterboxd:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/letterboxd.duckdb
+      threads: 4

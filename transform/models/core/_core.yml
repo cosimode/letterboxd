@@ -1,0 +1,83 @@
+version: 2
+
+models:
+  - name: dim_film
+    description: Un titolo Letterboxd (visto o in watchlist) con i dati TMDB. Chiave = URI Letterboxd.
+    data_tests:
+      - min_rows:
+          arguments:
+            min_count: 1600
+    columns:
+      - name: film_key
+        data_tests: [unique, not_null]
+
+  - name: fct_film_activity
+    description: Grana = un titolo. Visto, voto, like, watchlist.
+    columns:
+      - name: film_key
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_film')
+                field: film_key
+
+  - name: bridge_film_genre
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [film_key, genre_id]
+    columns:
+      - name: genre_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_genre')
+                field: genre_id
+
+  - name: bridge_film_country
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [film_key, country_code]
+    columns:
+      - name: country_code
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_country')
+                field: country_code
+
+  - name: bridge_film_person
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [film_key, person_id, role]
+    columns:
+      - name: role
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [director, creator, actor]
+      - name: person_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_person')
+                field: person_id
+
+  - name: dim_genre
+    columns:
+      - name: genre_id
+        data_tests: [unique, not_null]
+
+  - name: dim_country
+    columns:
+      - name: country_code
+        data_tests: [unique, not_null]
+
+  - name: dim_person
+    columns:
+      - name: person_id
+        data_tests: [unique, not_null]
