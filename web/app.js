@@ -1,7 +1,8 @@
 import { T, GENRES_IT } from "./i18n.js";
 
-const FILES = ["overview", "films", "people", "countries", "decades", "genres", "rating_distribution", "rating_vs_public"];
-const FACTS = { titles: 1671, keyPct: 0.991, tests: 71, fuzzyPct: 0.977, fuzzyErrors: 38 };  // dalla pipeline
+const FILES = ["pipeline_meta", "overview", "films", "people", "countries", "decades", "genres", "rating_distribution", "rating_vs_public"];
+// esito del primo tentativo (ricerca per titolo), misurato una volta: e' storia, non cambia
+const FUZZY = { pct: 0.977, errors: 38 };
 const PAGE = 60;
 
 const $ = (s) => document.querySelector(s);
@@ -35,6 +36,25 @@ function showTip(html, ev) {
   tip.style.left = x + "px"; tip.style.top = ev.clientY + 14 + "px";
 }
 const hideTip = () => (tip.hidden = true);
+
+// scatter: posizioni dei punti in coordinate SVG, per trovare il piu' vicino al dito
+let scatterPts = [];
+function nearestDot(ev) {
+  const svgEl = ev.target.closest?.("#chart-scatter svg");
+  if (!svgEl || !scatterPts.length) return null;
+  const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svgEl.getScreenCTM().inverse());
+  const radius = ev.pointerType === "mouse" ? 10 : 26;   // sul touch tolleranza piu' ampia
+  let best = null, bd = radius;
+  for (const s of scatterPts) { const d = Math.hypot(s.x - p.x, s.y - p.y); if (d < bd) { bd = d; best = s; } }
+  return best;
+}
+function clearActiveDot() { document.querySelector(".dot.active")?.classList.remove("active"); }
+function scatterTip(s, ev) {
+  clearActiveDot();
+  document.querySelector(`.dot[data-i="${s.i}"]`)?.classList.add("active");
+  const d = D.rating_vs_public[s.i];
+  showTip(`${esc(d.film_name)} <small>${d.film_year} · ${t("s2_tip", { mine: stars(d.rating), public: nf(d.tmdb_vote_avg, 1) })}</small>`, ev);
+}
 
 // ---------- sezioni
 function renderStatic() {
@@ -85,8 +105,9 @@ function renderScatter() {
   for (let v = 5; v <= 9; v++) grid += `<line x1="${sx(v)}" x2="${sx(v)}" y1="${Tp}" y2="${H - B}"/><text x="${sx(v)}" y="${H - B + 20}" text-anchor="middle">${v}</text>`;
   for (let s = 1; s <= 5; s++) grid += `<line x1="${L}" x2="${W - R}" y1="${sy(s)}" y2="${sy(s)}"/><text x="${L - 10}" y="${sy(s) + 4}" text-anchor="end">${s}★</text>`;
 
-  const dots = rows.map((r, i) =>
-    `<circle class="dot" r="3.6" cx="${sx(r.tmdb_vote_avg).toFixed(1)}" cy="${sy(r.rating + jit(r.film_key)).toFixed(1)}" data-i="${i}"/>`).join("");
+  scatterPts = rows.map((r, i) => ({ i, x: sx(r.tmdb_vote_avg), y: sy(r.rating + jit(r.film_key)) }));
+  const dots = scatterPts.map((p) =>
+    `<circle class="dot" r="3.6" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" data-i="${p.i}"/>`).join("");
   const diag = `<line class="diag" x1="${sx(x0)}" y1="${sy(x0 / 2)}" x2="${sx(x1)}" y2="${sy(x1 / 2)}"/>`;
   const zones = `<text class="zone" x="${sx(5.1)}" y="${sy(4.8)}">${state.lang === "it" ? "più generoso" : "kinder"}</text>
     <text class="zone" x="${sx(8.9)}" y="${sy(0.6)}" text-anchor="end">${state.lang === "it" ? "più severo" : "harsher"}</text>`;
@@ -120,7 +141,9 @@ function renderDecades() {
   const bw = W / rows.length;
   const g = rows.map((r, i) => {
     const h = ((H - B - 64) * r.films) / max, x = i * bw, y = H - B - h;
-    const label = r.decade === "pre1950" ? t("s4_pre") : r.decade;
+    // su schermi stretti etichette corte, altrimenti si sovrappongono
+    const narrow = matchMedia("(max-width: 600px)").matches;
+    const label = r.decade === "pre1950" ? (narrow ? "<’50" : t("s4_pre")) : (narrow ? "’" + String(r.decade).slice(2) : r.decade);
     return `<g data-tip="${esc(`${label}<small>${nf(r.films)} ${t("s1_films")} · ${t("s4_avg")} ${r.avg_rating ? nf(r.avg_rating, 2) : "–"}</small>`)}">
       <rect class="bar" x="${x + 10}" y="${y}" width="${bw - 20}" height="${Math.max(h, 1.5)}"/>
       <text x="${x + bw / 2}" y="${y - 10}" text-anchor="middle">${nf(r.films)}</text>
@@ -175,11 +198,14 @@ function renderArchive() {
 function renderColophon() {
   $("#pipeline").innerHTML = ["p1", "p2", "p3", "p4", "p5", "p6"]
     .map((k) => `<li><b>${T[state.lang][k][0]}</b><span>${T[state.lang][k][1]}</span></li>`).join("");
+  const m = D.pipeline_meta[0];
   $("#facts").innerHTML = `
-    <div><div class="num">${nf(FACTS.titles)}</div><div class="lbl">${t("fact_titles")}</div></div>
-    <div><div class="num">${nf(FACTS.keyPct * 100, 1)}%</div><div class="lbl">${t("fact_key")}</div></div>
-    <div><div class="num">${FACTS.tests}</div><div class="lbl">${t("fact_tests")}</div></div>
-    <p>${t("fact_fuzzy", { pct: nf(FACTS.fuzzyPct * 100, 1) + "%", n: FACTS.fuzzyErrors })}</p>`;
+    <div><div class="num">${nf(m.titles_tracked)}</div><div class="lbl">${t("fact_titles")}</div></div>
+    <div><div class="num">${nf(m.pct_exact_key * 100, 1)}%</div><div class="lbl">${t("fact_key")}</div></div>
+    <div><div class="num">${m.tests_passed ?? "–"}</div><div class="lbl">${t("fact_tests")}</div></div>
+    <p>${t("fact_fuzzy", { pct: nf(FUZZY.pct * 100, 1) + "%", n: FUZZY.errors })}</p>`;
+  const when = new Date(m.updated_at);
+  $("#updated").textContent = t("updated", { date: when.toLocaleDateString(state.lang, { day: "numeric", month: "long", year: "numeric" }) });
 }
 
 function renderAll() {
@@ -201,15 +227,26 @@ function bind() {
   $("#more").addEventListener("click", () => { state.shown += PAGE; renderArchive(); });
 
   // tooltip: punti dello scatter e barre con data-tip
-  document.addEventListener("pointermove", (ev) => {
-    const dot = ev.target.closest?.(".dot");
-    if (dot) {
-      const d = D.rating_vs_public[+dot.dataset.i];
-      return showTip(`${esc(d.film_name)} <small>${d.film_year} · ${t("s2_tip", { mine: stars(d.rating), public: nf(d.tmdb_vote_avg, 1) })}</small>`, ev);
-    }
+  // tooltip. Mouse: al passaggio. Touch: al tocco (non durante lo scroll), si chiude scorrendo o toccando altrove.
+  const tipFor = (ev) => {
+    const near = nearestDot(ev);
+    if (near) return scatterTip(near, ev);
+    clearActiveDot();
     const g = ev.target.closest?.("[data-tip]");
     g ? showTip(g.dataset.tip, ev) : hideTip();
+  };
+  document.addEventListener("pointermove", (ev) => ev.pointerType === "mouse" && tipFor(ev));
+  let down = null;
+  document.addEventListener("pointerdown", (ev) => (down = ev.pointerType !== "mouse" ? { x: ev.clientX, y: ev.clientY } : null));
+  document.addEventListener("pointerup", (ev) => {
+    if (!down) return;
+    const moved = Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 10;  // era uno scroll, non un tocco
+    down = null;
+    moved ? hideTip() : tipFor(ev);
   });
+  document.addEventListener("scroll", () => { hideTip(); clearActiveDot(); }, { capture: true, passive: true });
+
+  matchMedia("(max-width: 600px)").addEventListener("change", renderDecades);
 
   // capitoli che entrano allo scroll
   const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.08 });

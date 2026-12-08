@@ -73,6 +73,7 @@ export const T = {
     fact_fuzzy: "Il primo tentativo cercava i film per titolo e anno: {pct} di precisione, ma {n} errori proprio sui casi più visibili (omonimi come Split o The Witch, miniserie come Chernobyl). Sostituito dalla chiave letta da Letterboxd.",
     s8_stack: "Python · DuckDB · dbt · TMDB API · GitHub Actions · HTML/SVG senza framework",
     s8_repo: "Codice su GitHub →",
+    updated: "Dati aggiornati al {date}",
     footer: "Dati da Letterboxd (profilo Depower) e TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Progetto personale di Cosimo De Pasquale.",
   },
 
@@ -149,6 +150,7 @@ export const T = {
     fact_fuzzy: "The first attempt matched films by title and year: {pct} precision, but {n} errors on the most visible cases (homonyms like Split or The Witch, miniseries like Chernobyl). Replaced by the key read from Letterboxd.",
     s8_stack: "Python · DuckDB · dbt · TMDB API · GitHub Actions · framework-free HTML/SVG",
     s8_repo: "Code on GitHub →",
+    updated: "Data updated {date}",
     footer: "Data from Letterboxd (profile Depower) and TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. A personal project by Cosimo De Pasquale.",
   },
 };

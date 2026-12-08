@@ -5,11 +5,13 @@
 Uso:
     python pipeline/export.py
 """
+import json
 from pathlib import Path
 
 import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
+RUN_RESULTS = ROOT / "transform" / "target" / "run_results.json"   # scritto da dbt build
 OUT_JSON = ROOT / "web" / "data"   # letti direttamente dal sito
 OUT_PARQUET = ROOT / "export" / "parquet"
 
@@ -31,6 +33,20 @@ def main():
             con.execute(f"COPY {schema}.{name} TO '{(OUT_JSON / f'{name}.json').as_posix()}' (FORMAT JSON, ARRAY true)")
             line += " + json"
         print(line)
+
+    # metadati della pipeline mostrati nella pagina (cosi' i numeri non sono scritti a mano)
+    titles, exact = con.execute("""
+        SELECT count(*), count(*) FILTER (WHERE match_method = 'letterboxd_id') FROM core.dim_film
+    """).fetchone()
+    updated = con.execute("SELECT max(_snapshot_date) FROM raw.watched").fetchone()[0]
+    tests = None
+    if RUN_RESULTS.exists():
+        res = json.loads(RUN_RESULTS.read_text(encoding="utf-8"))["results"]
+        tests = sum(1 for r in res if r["unique_id"].startswith("test.") and r["status"] == "pass")
+    meta = [{"titles_tracked": titles, "pct_exact_key": round(exact / titles, 4),
+             "tests_passed": tests, "updated_at": str(updated)}]
+    (OUT_JSON / "mart_pipeline_meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    print(f"  pipeline_meta: {meta[0]}")
     con.close()
 
 

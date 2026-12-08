@@ -99,6 +99,14 @@ python -m http.server 8000 -d web       # http://localhost:8000
 
 Every step is idempotent and resumable: re-running only processes what is new.
 
+### Refreshing the data
+
+`aggiorna.ps1` runs the whole chain in one go: it takes the newest Letterboxd export from Downloads, extracts it, runs ingestion, key resolution, enrichment, `dbt build` and export, then commits and pushes only `web/data`. If any step or any dbt test fails, it stops and nothing is published. GitHub Actions then redeploys the page.
+
+```powershell
+.\aggiorna.ps1
+```
+
 ## Project layout
 
 ```
@@ -110,7 +118,7 @@ web/          the dashboard (static, no build step) + data/*.json
 
 ## Roadmap
 
-- Nightly refresh from the Letterboxd RSS feed with GitHub Actions.
+- Fully automatic nightly refresh from the Letterboxd RSS feed (needs films logged in the diary).
 - Power BI report on the Parquet star schema.
 - Self-service mode: anyone drops their own Letterboxd ZIP and gets their dashboard, processed in the browser.
 

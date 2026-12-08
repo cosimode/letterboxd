@@ -76,7 +76,7 @@ button, input, select { font: inherit; color: inherit; }
 .chart .bar:hover, .chart .bar.hl { fill: var(--accent); }
 .chart .avg { fill: var(--accent); font-family: var(--display); font-size: 22px; }
 .chart .dot { fill: var(--ink); fill-opacity: .38; transition: fill-opacity .15s; cursor: pointer; }
-.chart .dot:hover { fill: var(--accent); fill-opacity: 1; }
+.chart .dot.active { fill: var(--accent); fill-opacity: 1; r: 6px; }
 .chart .diag { stroke: var(--accent); stroke-dasharray: 4 5; stroke-width: 1.2; }
 .chart .zone { font-family: var(--display); font-style: italic; font-size: 22px; fill: var(--accent); }
 
@@ -153,6 +153,7 @@ button, input, select { font: inherit; color: inherit; }
 .stack { color: #b9b0a2; margin-top: 40px; }
 .repo { color: var(--paper); font: 400 28px var(--display); text-decoration: none; border-bottom: 1px solid #e0765f; }
 
+.updated { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; }
 .footer { padding-top: 32px; padding-bottom: 48px; font-size: 14px; color: var(--ink-2); }
 
 /* ---------- tooltip */
