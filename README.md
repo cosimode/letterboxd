@@ -1,5 +1,7 @@
 # Cosimo at the movies
 
+**English** · [Italiano](README.it.md)
+
 **A small, production-style data pipeline built on my Letterboxd diary.**
 1,532 films logged since 2020, enriched with TMDB, modelled as a star schema with dbt on DuckDB, tested, and served as an editorial dashboard (IT/EN) and a Power BI dataset.
 
