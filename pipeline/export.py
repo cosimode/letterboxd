@@ -39,12 +39,16 @@ def main():
         SELECT count(*), count(*) FILTER (WHERE match_method = 'letterboxd_id') FROM core.dim_film
     """).fetchone()
     updated = con.execute("SELECT max(_snapshot_date) FROM raw.watched").fetchone()[0]
+    first = con.execute("""
+        SELECT min(TRY_CAST("Date" AS DATE)) FROM raw.watched
+        WHERE _snapshot_date = (SELECT max(_snapshot_date) FROM raw.watched)
+    """).fetchone()[0]
     tests = None
     if RUN_RESULTS.exists():
         res = json.loads(RUN_RESULTS.read_text(encoding="utf-8"))["results"]
         tests = sum(1 for r in res if r["unique_id"].startswith("test.") and r["status"] == "pass")
     meta = [{"titles_tracked": titles, "pct_exact_key": round(exact / titles, 4),
-             "tests_passed": tests, "updated_at": str(updated)}]
+             "tests_passed": tests, "updated_at": str(updated), "first_logged": str(first)}]
     (OUT_JSON / "mart_pipeline_meta.json").write_text(json.dumps(meta), encoding="utf-8")
     print(f"  pipeline_meta: {meta[0]}")
     con.close()

@@ -1,4 +1,4 @@
-import { T, GENRES_IT } from "./i18n.js";
+import { T, GENRES_IT, WORDS } from "./i18n.js";
 
 const FILES = ["pipeline_meta", "overview", "films", "people", "countries", "decades", "genres", "rating_distribution", "rating_vs_public"];
 // esito del primo tentativo (ricerca per titolo), misurato una volta: e' storia, non cambia
@@ -15,6 +15,8 @@ const t = (k, vars = {}) => (T[state.lang][k] ?? k).replace(/\{(\w+)\}/g, (_, v)
 const nf = (n, d = 0) => new Intl.NumberFormat(state.lang, { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" }).format(n);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const stars = (r) => (r == null ? "" : "★".repeat(Math.floor(r)) + (r % 1 ? "½" : ""));
+const words = () => WORDS[state.lang];
+const pctf = (x) => nf(x * 100) + "%";
 const genre = (g) => (state.lang === "it" ? GENRES_IT[g] ?? g : g);
 const country = (code, fallback) => {
   try { return new Intl.DisplayNames([state.lang], { type: "region" }).of(code) || fallback; } catch { return fallback; }
@@ -68,7 +70,10 @@ function renderStatic() {
 function renderHero() {
   const o = D.overview[0];
   $("#hero-count").textContent = nf(o.films_watched);
-  document.querySelector('[data-i18n="hero_sub"]').textContent = t("hero_sub", { hours: nf(o.hours_of_film) });
+  const m = D.pipeline_meta[0];
+  const yrs = Math.floor((new Date(m.updated_at) - new Date(m.first_logged)) / (365.25 * 864e5));
+  const yw = words().years[Math.min(Math.max(yrs, 0), 10)] ?? `${yrs}`;
+  document.querySelector('[data-i18n="hero_sub"]').textContent = t("hero_sub", { years: yw, hours: nf(o.hours_of_film) });
   const items = [
     [nf(o.films_rated), "st_rated"], [nf(o.films_liked), "st_liked"], [nf(o.series_watched), "st_series"],
     [nf(o.countries), "st_countries"], [nf(o.directors), "st_directors"], [nf(o.avg_rating, 1) + "★", "st_avg"],
@@ -81,6 +86,10 @@ function renderHero() {
 }
 
 function renderRatings() {
+  const dist = D.rating_distribution, tot = dist.reduce((a, r) => a + r.films, 0);
+  const mode = dist.reduce((a, r) => (r.films > a.films ? r : a));
+  const mid = dist.filter((r) => r.rating >= 3 && r.rating <= 4).reduce((a, r) => a + r.films, 0);
+  document.querySelector('[data-i18n="s1_lede"]').textContent = t("s1_lede", { mode: words().stars[mode.rating], pct: pctf(mid / tot) });
   const rows = D.rating_distribution, W = 900, H = 230, pad = 34, max = Math.max(...rows.map((r) => r.films));
   const bw = (W - pad) / rows.length;
   const avg = D.overview[0].avg_rating;
@@ -119,7 +128,9 @@ function renderScatter() {
   const mine = rows.reduce((a, r) => a + r.rating_10, 0) / rows.length;
   const pub = rows.reduce((a, r) => a + r.tmdb_vote_avg, 0) / rows.length;
   const r = pearson(rows.map((d) => d.rating_10), rows.map((d) => d.tmdb_vote_avg));
-  $("#s2-lede").textContent = t("s2_lede", { mine: nf(mine, 1), public: nf(pub, 1), r: nf(r, 2) });
+  const head = Math.abs(mine - pub) < 0.3 ? "s2_agree" : mine > pub ? "s2_kinder" : "s2_harsher";
+  const q = r < 0.6 ? "q_low" : r < 0.75 ? "q_mid" : "q_high";
+  $("#s2-lede").textContent = t(head, { mine: nf(mine, 1), public: nf(pub, 1) }) + " " + t("s2_corr", { q: t(q), r: nf(r, 2) });
 
   const item = (d) => `<li>${poster(d.poster_url, d.film_name)}<span class="t">${esc(d.film_name)}<small>${d.film_year} · ${stars(d.rating)} · TMDB ${nf(d.tmdb_vote_avg, 1)}</small></span>
     <span class="d">${d.diff_vs_public > 0 ? "+" : ""}${nf(d.diff_vs_public, 1)}</span></li>`;
@@ -163,7 +174,18 @@ function barList(el, rows, label, top) {
     + (rows.length > top ? `<li class="more-row">${t("s5_more", { n: rows.length - top })}</li>` : "");
 }
 
+const MIN_COUNTRY = 20, MIN_GENRE = 15;   // sotto queste soglie una media non dice molto
 function renderWorld() {
+  const cs = D.countries.filter((c) => c.films >= MIN_COUNTRY && c.avg_rating != null);   // gia' ordinati per numero di film
+  const worst = cs.reduce((a, c) => (c.avg_rating < a.avg_rating ? c : a));
+  const rank = D.countries.indexOf(worst);
+  document.querySelector('[data-i18n="s5_lede"]').textContent = t("s5_lede", {
+    country: country(worst.country_code, worst.country_name), ord: words().ordCap[rank] ?? `${rank + 1}°`, min: MIN_COUNTRY });
+  const gs = D.genres.filter((g) => g.films >= MIN_GENRE && g.avg_rating != null).sort((a, b) => b.avg_rating - a.avg_rating);
+  // minuscolo dentro la frase, ma le sigle restano maiuscole ("film TV", "TV movie")
+  const low = (g) => genre(g.genre_name).split(" ").map((w) => (w === w.toUpperCase() ? w : w.toLowerCase())).join(" ");
+  document.querySelector('[data-i18n="s6_lede"]').textContent = t("s6_lede", {
+    top: low(gs[0]) + words().and + low(gs[1]), low: low(gs[gs.length - 1]) });
   const us = D.countries.find((c) => c.country_code === "US");
   const pct = us ? us.films / D.overview[0].films_watched : 0;
   $("#us-stat").innerHTML = us ? `<b>${nf(pct * 100)}%</b><span>${t("s5_us")}</span>` : "";
